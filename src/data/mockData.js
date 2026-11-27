@@ -1,4 +1,5 @@
 export const mockStudyData = {
+  id: "lesson-default",
   subjectTitle: "Chương 1: Đại số Boole & Cổng Logic",
   treeData: {
     id: "node-1",
@@ -58,5 +59,40 @@ export const mockStudyData = {
         ]
       }
     ]
-  }
+  },
+  quiz: [
+    {
+      question: "Ngõ ra của cổng AND chỉ bằng 1 khi nào?",
+      options: [
+        "Khi có ít nhất một ngõ vào bằng 1",
+        "Khi tất cả các ngõ vào đều bằng 1",
+        "Khi tất cả các ngõ vào đều bằng 0",
+        "Khi hai ngõ vào trái dấu nhau"
+      ],
+      correctIndex: 1,
+      explanation: "Cổng AND thực hiện phép nhân logic Y = A.B nên chỉ bằng 1 khi mọi ngõ vào đều bằng 1."
+    },
+    {
+      question: "Theo định lý De Morgan, phủ định của một tích hai biến logic bằng gì?",
+      options: [
+        "Tích các phần bù",
+        "Hiệu các phần bù",
+        "Tổng các phần bù",
+        "Bằng 0 trong mọi trường hợp"
+      ],
+      correctIndex: 2,
+      explanation: "Định lý De Morgan thứ nhất: bù của tích bằng tổng các phần bù."
+    },
+    {
+      question: "Cổng OR cho ngõ ra bằng 0 trong trường hợp duy nhất nào?",
+      options: [
+        "Tất cả ngõ vào đều bằng 0",
+        "Có một ngõ vào bằng 1",
+        "Tất cả ngõ vào đều bằng 1",
+        "Không có trường hợp nào"
+      ],
+      correctIndex: 0,
+      explanation: "Phép cộng logic Y = A + B chỉ bằng 0 khi cả A = 0 và B = 0."
+    }
+  ]
 };
