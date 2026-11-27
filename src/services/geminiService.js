@@ -76,25 +76,69 @@ Yêu cầu bắt buộc:
     });
   }
 
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.0-flash:generateContent?key=${apiKey.trim()}`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts }],
-        generationConfig: {
-          responseMimeType: "application/json",
-          temperature: 0.3
-        }
-      })
+  const cleanKey = apiKey.trim();
+  const candidateModels = ["gemini-3-flash", "gemini-3-flash-preview", "gemini-2.5-flash-lite"];
+  const requestBody = JSON.stringify({
+    contents: [{ parts }],
+    generationConfig: {
+      responseMimeType: "application/json",
+      temperature: 0.3
     }
-  );
+  });
 
-  const result = await response.json();
+  let result = null;
+  let lastError = "";
 
-  if (!response.ok) {
-    throw new Error(result?.error?.message || "Lỗi kết nối Gemini API.");
+  for (const modelName of candidateModels) {
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${cleanKey}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: requestBody
+      }
+    );
+
+    const data = await response.json();
+    if (response.ok) {
+      result = data;
+      break;
+    }
+    lastError = data?.error?.message || "Lỗi kết nối Gemini API.";
+    if (response.status !== 404) {
+      throw new Error(lastError);
+    }
+  }
+
+  // Tự động lấy model flash khả dụng từ tài khoản nếu các tên trên chưa khớp
+  if (!result) {
+    const listRes = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models?key=${cleanKey}`
+    );
+    const listData = await listRes.json();
+    const validModel = listData?.models?.find(
+      (m) =>
+        m.supportedGenerationMethods?.includes("generateContent") &&
+        m.name.includes("flash")
+    );
+
+    if (!validModel) {
+      throw new Error(lastError || "Không tìm thấy model phù hợp cho API Key này.");
+    }
+
+    const fallbackRes = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/${validModel.name}:generateContent?key=${cleanKey}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: requestBody
+      }
+    );
+    const fallbackData = await fallbackRes.json();
+    if (!fallbackRes.ok) {
+      throw new Error(fallbackData?.error?.message || "Lỗi kết nối Gemini API.");
+    }
+    result = fallbackData;
   }
 
   const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
