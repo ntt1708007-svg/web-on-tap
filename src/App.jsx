@@ -6,16 +6,13 @@ import { mockStudyData } from './data/mockData';
 import './App.css';
 
 function App() {
-  // Danh sách bài học lưu trong localStorage
   const [lessons, setLessons] = useState(() => {
     const saved = localStorage.getItem('usagi_lessons');
     return saved ? JSON.parse(saved) : [mockStudyData];
   });
   const [activeIndex, setActiveIndex] = useState(0);
 
-  // State cho hộp thoại tạo bài bằng AI
   const [isUploadOpen, setIsUploadOpen] = useState(false);
-  const [apiKey, setApiKey] = useState(() => localStorage.getItem('gemini_api_key') || '');
   const [textInput, setTextInput] = useState('');
   const [pdfFile, setPdfFile] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -31,10 +28,9 @@ function App() {
     e.preventDefault();
     setErrorMsg('');
     setIsLoading(true);
-    localStorage.setItem('gemini_api_key', apiKey);
 
     try {
-      const newLesson = await generateStudyData({ apiKey, textInput, pdfFile });
+      const newLesson = await generateStudyData({ textInput, pdfFile });
       const updated = [newLesson, ...lessons];
       setLessons(updated);
       setActiveIndex(0);
@@ -50,7 +46,6 @@ function App() {
 
   return (
     <div className="app-shell">
-      {/* Thanh điều hướng trên cùng */}
       <nav className="global-navbar">
         <div className="brand-box">
           <span className="brand-logo">🐰 Usagi Study</span>
@@ -72,19 +67,16 @@ function App() {
         </button>
       </nav>
 
-      {/* Khu vực làm việc chính (TV 1: Cây + Tóm tắt) */}
       <div className="main-content">
         <StudyWorkspace data={currentLesson} />
       </div>
 
-      {/* Nhân vật Usagi & Mini-game ôn tập (TV 2) */}
       <UsagiCompanion
         quizList={currentLesson.quiz}
         isLoading={isLoading}
         subjectTitle={currentLesson.subjectTitle}
       />
 
-      {/* Hộp thoại tải tài liệu & nhập Gemini API Key (TV 3) */}
       {isUploadOpen && (
         <div className="modal-backdrop">
           <div className="upload-modal">
@@ -95,19 +87,7 @@ function App() {
 
             <form onSubmit={handleGenerate} className="upload-form">
               <label className="form-label">
-                1. Gemini API Key (lấy miễn phí tại aistudio.google.com)
-                <input
-                  type="password"
-                  className="text-input"
-                  placeholder="Dán mã AIzaSy... vào đây"
-                  value={apiKey}
-                  onChange={(e) => setApiKey(e.target.value)}
-                  required
-                />
-              </label>
-
-              <label className="form-label">
-                2. Chọn file PDF bài giảng (tùy chọn)
+                1. Chọn file PDF bài giảng (tùy chọn)
                 <input
                   type="file"
                   accept="application/pdf"
@@ -117,7 +97,7 @@ function App() {
               </label>
 
               <label className="form-label">
-                3. Hoặc dán đoạn văn bản / ghi chú bài học
+                2. Hoặc dán đoạn văn bản / ghi chú bài học
                 <textarea
                   rows="5"
                   className="text-area"

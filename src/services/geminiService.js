@@ -1,4 +1,3 @@
-// Chuyển file PDF sang chuỗi Base64 để gửi trực tiếp cho Gemini API
 function fileToBase64(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -11,9 +10,11 @@ function fileToBase64(file) {
   });
 }
 
-export async function generateStudyData({ apiKey, textInput, pdfFile }) {
+export async function generateStudyData({ textInput, pdfFile }) {
+  const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+
   if (!apiKey || !apiKey.trim()) {
-    throw new Error("Vui lòng nhập Gemini API Key trước khi tạo bài học.");
+    throw new Error("Hệ thống chưa được cấu hình API Key.");
   }
   if (!textInput?.trim() && !pdfFile) {
     throw new Error("Vui lòng tải lên một file PDF hoặc dán nội dung tài liệu.");
@@ -93,7 +94,7 @@ Yêu cầu bắt buộc:
   const result = await response.json();
 
   if (!response.ok) {
-    throw new Error(result?.error?.message || "Lỗi kết nối Gemini API. Kiểm tra lại API Key.");
+    throw new Error(result?.error?.message || "Lỗi kết nối Gemini API.");
   }
 
   const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
@@ -101,7 +102,6 @@ Yêu cầu bắt buộc:
     throw new Error("AI không trả về dữ liệu. Hãy thử lại với tài liệu ngắn hơn.");
   }
 
-  // Làm sạch chuỗi JSON phòng trường hợp AI vẫn bọc markdown
   const cleanJson = rawText.replace(/^```json\s*/i, "").replace(/```\s*$/, "").trim();
   const parsed = JSON.parse(cleanJson);
 
